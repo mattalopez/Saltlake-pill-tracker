@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Pill Bottle Tracker Template</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc 45%, #ecfeff);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .app { max-width: 1250px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 46px); letter-spacing: -1px; }
+    h2 { margin: 0; font-size: 22px; }
+
+    .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 16px; }
+
+    .top-actions, .template-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #111827;
+      background: #e5e7eb;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,0.10); }
+    button.primary { background: #111827; color: white; }
+    button.danger { background: #fee2e2; color: #991b1b; }
+    button.success { background: #dcfce7; color: #166534; }
+
+    select, input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 15px;
+      background: white;
+      color: var(--ink);
+    }
+
+    input[type="color"] { height: 43px; padding: 4px; cursor: pointer; }
+
+    label {
+      text-align: left;
+      display: block;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .template-bar {
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 22px; align-items: start; }
+    .main-card { text-align: center; position: sticky; top: 18px; }
+
+    .big-number { font-size: 38px; font-weight: 900; margin: 8px 0 0; }
+    .progress-text { color: var(--muted); margin: 4px 0 18px; font-weight: 700; }
+
+    .bottle-wrap { display: flex; justify-content: center; margin: 14px 0 18px; }
+
+    .bottle {
+      position: relative;
+      width: 160px;
+      height: 330px;
+      border: 6px solid #111827;
+      border-radius: 34px 34px 42px 42px;
+      background: rgba(255,255,255,0.55);
+      overflow: hidden;
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.8), 0 14px 28px rgba(15,23,42,0.14);
+    }
+
+    .bottle::before {
+      content: "";
+      position: absolute;
+      width: 78px;
+      height: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -44px;
+      border: 6px solid #111827;
+      border-bottom: none;
+      border-radius: 18px 18px 0 0;
+      background: rgba(255,255,255,0.9);
+    }
+
+    .cap { width: 98px; height: 26px; background: #111827; border-radius: 14px 14px 8px 8px; margin: 0 auto -2px; }
+
+    .fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      transition: height 900ms cubic-bezier(.22,1,.36,1);
+    }
+
+    .pill {
+      position: absolute;
+      width: 26px;
+      height: 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(17,24,39,0.12);
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(var(--rot)); }
+      50% { transform: translateY(-10px) rotate(var(--rot)); }
+    }
+
+    .milestones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .milestone { border-radius: 14px; background: #f3f4f6; padding: 10px 8px; color: var(--muted); font-size: 13px; font-weight: 800; }
+    .milestone.hit { background: #dcfce7; color: #166534; }
+
+    .section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+
+    .settings { display: none; margin-bottom: 22px; }
+    .settings.open { display: block; }
+
+    .settings-grid { display: grid; grid-template-columns: 1fr 150px 110px 48px; gap: 10px; align-items: center; }
+    .settings-grid.header-row { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 900; margin-bottom: 8px; }
+
+    .main-goal-box { display: grid; grid-template-columns: 1fr 180px; gap: 10px; align-items: end; margin-bottom: 18px; }
+
+    .city-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    .city-card { border: 1px solid var(--line); border-radius: 20px; padding: 16px; background: #fff; position: relative; overflow: hidden; }
+    .city-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; margin-bottom: 12px; }
+    .city-name { font-size: 19px; font-weight: 900; margin: 0; }
+    .city-meta { color: var(--muted); font-size: 13px; font-weight: 700; margin-top: 3px; }
+
+    .mini-layout { display: grid; grid-template-columns: 75px 1fr; gap: 14px; align-items: center; }
+    .mini-bottle { position: relative; width: 68px; height: 145px; border: 4px solid #111827; border-radius: 18px 18px 22px 22px; overflow: hidden; background: #f9fafb; margin: 0 auto; }
+    .mini-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; transition: height 800ms cubic-bezier(.22,1,.36,1); }
+
+    .weekly-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+    .progress-bar { height: 12px; background: #f3f4f6; border-radius: 999px; overflow: hidden; margin: 12px 0 4px; }
+    .progress-bar span { display: block; height: 100%; width: 0%; border-radius: 999px; transition: width 800ms cubic-bezier(.22,1,.36,1); }
+
+    .tiny-note { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 14px; }
+
+    .celebration { pointer-events: none; position: fixed; inset: 0; overflow: hidden; z-index: 9999; display: none; }
+    .celebration.show { display: block; }
+    .confetti { position: absolute; top: -20px; width: 10px; height: 18px; border-radius: 3px; animation: fall 1.8s linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0.9; } }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(30px);
+      background: #111827;
+      color: white;
+      padding: 13px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 10000;
+      font-weight: 800;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) {
+      .template-bar, .grid { grid-template-columns: 1fr; }
+      .main-card { position: static; }
+      .city-grid { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: 1fr 1fr; }
+      .settings-grid.header-row { display: none; }
+      .main-goal-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="celebration" id="celebration"></div>
+  <div class="toast" id="toast">Saved</div>
+
+  <div class="app">
+    <header>
+      <div>
+        <h1 id="trackerTitle">Master Pill Bottle Tracker</h1>
+        <p class="subtitle">Create, duplicate, and manage multiple trackers from one reusable master template.</p>
+      </div>
+      <div class="top-actions">
+        <button class="primary" id="toggleSettingsBtn">Edit Goals</button>
+        <button id="overwriteMainBtn">Overwrite Main Total</button>
+        <button id="exportBtn">Export Backup</button>
+        <button class="danger" id="resetBtn">Reset Totals</button>
+      </div>
+    </header>
+
+    <section class="card template-bar">
+      <div>
+        <label for="trackerSelect">Active tracker</label>
+        <select id="trackerSelect"></select>
+      </div>
+      <div class="template-actions">
+        <button class="success" id="newTrackerBtn">+ New Tracker</button>
+        <button id="duplicateTrackerBtn">Duplicate Current</button>
+        <button class="danger" id="deleteTrackerBtn">Delete Current</button>
+      </div>
+    </section>
+
+    <section class="card settings" id="settingsPanel">
+      <div class="section-title">
+        <h2>Tracker Settings</h2>
+        <button class="primary" id="saveSettingsBtn">Save Goals</button>
+      </div>
+
+      <div class="main-goal-box">
+        <div>
+          <label for="titleInput">Tracker title</label>
+          <input id="titleInput" type="text" />
+        </div>
+        <div>
+          <label for="mainGoalInput">Main bottle goal</label>
+          <input id="mainGoalInput" type="number" min="1" step="1" />
+        </div>
+      </div>
+
+      <div class="settings-grid header-row">
+        <div>City / Group name</div>
+        <div>Goal</div>
+        <div>Color</div>
+        <div></div>
+      </div>
+      <div id="settingsRows"></div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="addCityBtn">+ Add City</button>
+        <button id="autoMainGoalBtn">Set Main Goal = City Goals</button>
+      </div>
+
+      <p class="tiny-note">Use this as your master template. Create a new tracker for each region, team, product, quarter, or campaign. Each tracker keeps its own goals, city list, colors, totals, and overwrite setting.</p>
+    </section>
+
+    <main class="grid">
+      <section class="card main-card">
+        <div class="cap"></div>
+        <div class="bottle-wrap">
+          <div class="bottle" aria-label="Main progress bottle">
+            <div class="fill" id="mainFill"></div>
+            <div class="pill" style="left:26px; bottom:34px; --rot: 18deg;"></div>
+            <div class="pill" style="left:88px; bottom:75px; --rot: -26deg;"></div>
+            <div class="pill" style="left:58px; bottom:128px; --rot: 42deg;"></div>
+            <div class="pill" style="left:28px; bottom:190px; --rot: -8deg;"></div>
+            <div class="pill" style="left:96px; bottom:236px; --rot: 30deg;"></div>
+          </div>
+        </div>
+        <div class="big-number" id="totalDisplay">0 / 0</div>
+        <div class="progress-text" id="percentDisplay">0% complete</div>
+        <div class="milestones" id="milestones"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>City Bottles</h2>
+          <button id="clearWeeklyBtn">Clear Weekly Inputs</button>
+        </div>
+        <div class="city-grid" id="cityGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "master-pill-bottle-template-v1";
+
+    function makeCity(name, goal, color) {
+      return { id: crypto.randomUUID(), name, goal, total: 0, weekly: 0, color };
+    }
+
+    function makeTracker(title = "New Tracker") {
+      return {
+        id: crypto.randomUUID(),
+        title,
+        mainGoal: 1000,
+        manualMainTotal: null,
+        lastCelebratedMilestone: 0,
+        cities: [
+          makeCity("Albuquerque", 331, "#2563eb"),
+          makeCity("El Paso North", 128, "#16a34a"),
+          makeCity("El Paso South", 86, "#f97316"),
+          makeCity("Las Cruces", 157, "#9333ea"),
+          makeCity("Santa Fe", 298, "#dc2626")
+        ]
+      };
+    }
+
+    const defaultData = {
+      activeTrackerId: null,
+      trackers: [makeTracker("Master Pill Bottle Tracker")]
+    };
+    defaultData.activeTrackerId = defaultData.trackers[0].id;
+
+    let data = loadData();
+
+    const trackerTitle = document.getElementById("trackerTitle");
+    const trackerSelect = document.getElementById("trackerSelect");
+    const totalDisplay = document.getElementById("totalDisplay");
+    const percentDisplay = document.getElementById("percentDisplay");
+    const mainFill = document.getElementById("mainFill");
+    const cityGrid = document.getElementById("cityGrid");
+    const milestones = document.getElementById("milestones");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const settingsRows = document.getElementById("settingsRows");
+    const toast = document.getElementById("toast");
+    const celebration = document.getElementById("celebration");
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const parsed = saved ? JSON.parse(saved) : structuredClone(defaultData);
+        if (!parsed.trackers || !parsed.trackers.length) return structuredClone(defaultData);
+        if (!parsed.activeTrackerId) parsed.activeTrackerId = parsed.trackers[0].id;
+        return parsed;
+      } catch (error) {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveData(message = "Saved") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      showToast(message);
+    }
+
+    function persistQuietly() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function activeTracker() {
+      let tracker = data.trackers.find(item => item.id === data.activeTrackerId);
+      if (!tracker) {
+        tracker = data.trackers[0];
+        data.activeTrackerId = tracker.id;
+      }
+      return tracker;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1300);
+    }
+
+    function pct(value, goal) {
+      if (!goal || goal <= 0) return 0;
+      return Math.min(100, Math.round((value / goal) * 100));
+    }
+
+    function cityTotalsCompleted() {
+      return activeTracker().cities.reduce((sum, city) => sum + Number(city.total || 0), 0);
+    }
+
+    function totalCompleted() {
+      const tracker = activeTracker();
+      return tracker.manualMainTotal !== null && tracker.manualMainTotal !== undefined
+        ? Number(tracker.manualMainTotal || 0)
+        : cityTotalsCompleted();
+    }
+
+    function render() {
+      const tracker = activeTracker();
+      trackerTitle.textContent = tracker.title || "Master Pill Bottle Tracker";
+      renderTrackerSelect();
+
+      const total = totalCompleted();
+      const mainGoal = Number(tracker.mainGoal || 0);
+      const mainPct = pct(total, mainGoal);
+      const cityTotal = cityTotalsCompleted();
+
+      totalDisplay.textContent = `${total} / ${mainGoal}`;
+      percentDisplay.title = tracker.manualMainTotal !== null && tracker.manualMainTotal !== undefined
+        ? `Manual main total is active. City totals currently equal ${cityTotal}.`
+        : "Main total is calculated from city totals.";
+      percentDisplay.textContent = `${mainPct}% complete`;
+      mainFill.style.height = `${mainPct}%`;
+
+      renderMilestones(mainPct);
+      renderCities();
+      renderSettings();
+      checkCelebration(mainPct);
+    }
+
+    function renderTrackerSelect() {
+      trackerSelect.innerHTML = "";
+      data.trackers.forEach(tracker => {
+        const option = document.createElement("option");
+        option.value = tracker.id;
+        option.textContent = tracker.title || "Untitled Tracker";
+        option.selected = tracker.id === data.activeTrackerId;
+        trackerSelect.appendChild(option);
+      });
+    }
+
+    function renderMilestones(mainPct) {
+      milestones.innerHTML = "";
+      [25, 50, 75, 100].forEach(mark => {
+        const div = document.createElement("div");
+        div.className = `milestone ${mainPct >= mark ? "hit" : ""}`;
+        div.textContent = `${mark}%`;
+        milestones.appendChild(div);
+      });
+    }
+
+    function renderCities() {
+      const tracker = activeTracker();
+      cityGrid.innerHTML = "";
+
+      tracker.cities.forEach(city => {
+        const cityPct = pct(Number(city.total || 0), Number(city.goal || 0));
+        const card = document.createElement("div");
+        card.className = "city-card";
+        card.innerHTML = `
+          <div class="city-head">
+            <div>
+              <p class="city-name">${escapeHtml(city.name)}</p>
+              <div class="city-meta">${Number(city.total || 0)} / ${Number(city.goal || 0)} • ${cityPct}%</div>
+            </div>
+          </div>
+          <div class="mini-layout">
+            <div class="mini-bottle">
+              <div class="mini-fill" style="background:${city.color}; height:${cityPct}%"></div>
+            </div>
+            <div>
+              <label>Weekly update</label>
+              <div class="weekly-row">
+                <input type="number" min="0" step="1" value="${Number(city.weekly || 0)}" data-weekly="${city.id}" />
+                <button data-add="${city.id}">Add</button>
+              </div>
+              <div class="progress-bar"><span style="width:${cityPct}%; background:${city.color}"></span></div>
+              <div class="weekly-row">
+                <button data-minus="${city.id}">Undo Last Weekly</button>
+                <button data-set-total="${city.id}">Set Total</button>
+              </div>
+            </div>
+          </div>
+        `;
+        cityGrid.appendChild(card);
+      });
+
+      cityGrid.querySelectorAll("[data-weekly]").forEach(input => {
+        input.addEventListener("input", e => {
+          const city = getCity(e.target.dataset.weekly);
+          city.weekly = Number(e.target.value || 0);
+          persistQuietly();
+        });
+      });
+
+      cityGrid.querySelectorAll("[data-add]").forEach(button => {
+        button.addEventListener("click", e => {
+          const tracker = activeTracker();
+          const city = getCity(e.target.dataset.add);
+          const weekly = Number(city.weekly || 0);
+          city.total = Number(city.total || 0) + weekly;
+          city.weekly = 0;
+          tracker.manualMainTotal = null;
+          saveData("Weekly update added");
+          render();
+        });
+      });
+
+      cityGrid.querySelectorAll("[data-minus]").forEach(button => {
+        button.addEventListener("click", e => {
+          const tracker = activeTracker();
+          const city = getCity(e.target.dataset.minus);
+          const weekly = Number(city.weekly || 0);
+          city.total = Math.max(0, Number(city.total || 0) - weekly);
+          tracker.manualMainTotal = null;
+          saveData("Total adjusted");
+          render();
+        });
+      });
+
+      cityGrid.querySelectorAll("[data-set-total]").forEach(button => {
+        button.addEventListener("click", e => {
+          const tracker = activeTracker();
+          const city = getCity(e.target.dataset.setTotal);
+          const next = prompt(`Set total for ${city.name}:`, city.total || 0);
+          if (next === null) return;
+          city.total = Math.max(0, Number(next || 0));
+          tracker.manualMainTotal = null;
+          saveData("Total updated");
+          render();
+        });
+      });
+    }
+
+    function renderSettings() {
+      const tracker = activeTracker();
+      document.getElementById("titleInput").value = tracker.title || "";
+      document.getElementById("mainGoalInput").value = Number(tracker.mainGoal || 0);
+      settingsRows.innerHTML = "";
+
+      tracker.cities.forEach(city => {
+        const row = document.createElement("div");
+        row.className = "settings-grid";
+        row.style.marginBottom = "10px";
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(city.name)}" data-name="${city.id}" aria-label="City name" />
+          <input type="number" min="1" step="1" value="${Number(city.goal || 0)}" data-goal="${city.id}" aria-label="City goal" />
+          <input type="color" value="${city.color}" data-color="${city.id}" aria-label="City color" />
+          <button class="danger" data-remove="${city.id}" title="Remove city">×</button>
+        `;
+        settingsRows.appendChild(row);
+      });
+
+      settingsRows.querySelectorAll("[data-remove]").forEach(button => {
+        button.addEventListener("click", e => {
+          const tracker = activeTracker();
+          if (tracker.cities.length <= 1) {
+            showToast("Keep at least one city");
+            return;
+          }
+          tracker.cities = tracker.cities.filter(city => city.id !== e.target.dataset.remove);
+          tracker.manualMainTotal = null;
+          saveData("City removed");
+          render();
+        });
+      });
+    }
+
+    function saveSettingsFromInputs() {
+      const tracker = activeTracker();
+      tracker.title = document.getElementById("titleInput").value.trim() || "Untitled Tracker";
+      tracker.mainGoal = Math.max(1, Number(document.getElementById("mainGoalInput").value || 1));
+
+      settingsRows.querySelectorAll("[data-name]").forEach(input => {
+        const city = getCity(input.dataset.name);
+        city.name = input.value.trim() || "New City";
+      });
+
+      settingsRows.querySelectorAll("[data-goal]").forEach(input => {
+        const city = getCity(input.dataset.goal);
+        city.goal = Math.max(1, Number(input.value || 1));
+      });
+
+      settingsRows.querySelectorAll("[data-color]").forEach(input => {
+        const city = getCity(input.dataset.color);
+        city.color = input.value;
+      });
+
+      saveData("Goals saved");
+      render();
+    }
+
+    function getCity(id) {
+      return activeTracker().cities.find(city => city.id === id);
+    }
+
+    function duplicateCurrentTracker() {
+      const current = activeTracker();
+      const copy = structuredClone(current);
+      copy.id = crypto.randomUUID();
+      copy.title = `${current.title || "Tracker"} Copy`;
+      copy.manualMainTotal = null;
+      copy.lastCelebratedMilestone = 0;
+      copy.cities = copy.cities.map(city => ({ ...city, id: crypto.randomUUID(), weekly: 0 }));
+      data.trackers.push(copy);
+      data.activeTrackerId = copy.id;
+      saveData("Tracker duplicated");
+      render();
+    }
+
+    function createNewTracker() {
+      const title = prompt("Name your new tracker:", "New Tracker");
+      if (title === null) return;
+      const tracker = makeTracker(title.trim() || "New Tracker");
+      data.trackers.push(tracker);
+      data.activeTrackerId = tracker.id;
+      saveData("New tracker created");
+      settingsPanel.classList.add("open");
+      document.getElementById("toggleSettingsBtn").textContent = "Hide Goals";
+      render();
+    }
+
+    function deleteCurrentTracker() {
+      if (data.trackers.length <= 1) {
+        showToast("Keep at least one tracker");
+        return;
+      }
+      const current = activeTracker();
+      if (!confirm(`Delete ${current.title || "this tracker"}? This only deletes it from this browser.`)) return;
+      data.trackers = data.trackers.filter(tracker => tracker.id !== current.id);
+      data.activeTrackerId = data.trackers[0].id;
+      saveData("Tracker deleted");
+      render();
+    }
+
+    function checkCelebration(mainPct) {
+      const tracker = activeTracker();
+      const hit = [25, 50, 75, 100].filter(mark => mainPct >= mark).pop() || 0;
+      if (hit > Number(tracker.lastCelebratedMilestone || 0)) {
+        tracker.lastCelebratedMilestone = hit;
+        persistQuietly();
+        launchConfetti();
+        showToast(`${hit}% milestone reached!`);
+      }
+    }
+
+    function launchConfetti() {
+      celebration.innerHTML = "";
+      celebration.classList.add("show");
+      const colors = activeTracker().cities.map(city => city.color).concat(["#111827", "#facc15", "#38bdf8"]);
+
+      for (let i = 0; i < 90; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = `${Math.random() * 0.45}s`;
+        piece.style.transform = `rotate(${Math.random() * 180}deg)`;
+        celebration.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        celebration.classList.remove("show");
+        celebration.innerHTML = "";
+      }, 2400);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    trackerSelect.addEventListener("change", e => {
+      data.activeTrackerId = e.target.value;
+      persistQuietly();
+      render();
+    });
+
+    document.getElementById("newTrackerBtn").addEventListener("click", createNewTracker);
+    document.getElementById("duplicateTrackerBtn").addEventListener("click", duplicateCurrentTracker);
+    document.getElementById("deleteTrackerBtn").addEventListener("click", deleteCurrentTracker);
+
+    document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
+      settingsPanel.classList.toggle("open");
+      document.getElementById("toggleSettingsBtn").textContent = settingsPanel.classList.contains("open") ? "Hide Goals" : "Edit Goals";
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", saveSettingsFromInputs);
+
+    document.getElementById("addCityBtn").addEventListener("click", () => {
+      const tracker = activeTracker();
+      tracker.cities.push(makeCity("New City", 100, "#0ea5e9"));
+      tracker.manualMainTotal = null;
+      saveData("City added");
+      render();
+    });
+
+    document.getElementById("autoMainGoalBtn").addEventListener("click", () => {
+      saveSettingsFromInputs();
+      const tracker = activeTracker();
+      tracker.mainGoal = tracker.cities.reduce((sum, city) => sum + Number(city.goal || 0), 0);
+      saveData("Main goal updated");
+      render();
+    });
+
+    document.getElementById("overwriteMainBtn").addEventListener("click", () => {
+      const tracker = activeTracker();
+      const cityTotal = cityTotalsCompleted();
+      const currentMain = totalCompleted();
+      const next = prompt(`Overwrite main bottle total:\n\nCurrent main total: ${currentMain}\nCity totals add up to: ${cityTotal}\n\nEnter the corrected main total, or leave blank to return to automatic city total calculation.`, currentMain);
+      if (next === null) return;
+
+      if (String(next).trim() === "") {
+        tracker.manualMainTotal = null;
+        saveData("Main total returned to auto calculation");
+      } else {
+        tracker.manualMainTotal = Math.max(0, Number(next || 0));
+        saveData("Main total overwritten");
+      }
+      render();
+    });
+
+    document.getElementById("clearWeeklyBtn").addEventListener("click", () => {
+      activeTracker().cities.forEach(city => city.weekly = 0);
+      saveData("Weekly inputs cleared");
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      const tracker = activeTracker();
+      if (!confirm(`Reset all totals for ${tracker.title || "this tracker"}? Goals and city names will stay saved.`)) return;
+      tracker.cities.forEach(city => {
+        city.total = 0;
+        city.weekly = 0;
+      });
+      tracker.manualMainTotal = null;
+      tracker.lastCelebratedMilestone = 0;
+      saveData("Totals reset");
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "master-pill-bottle-tracker-backup.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>
